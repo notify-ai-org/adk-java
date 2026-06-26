@@ -159,9 +159,28 @@ public final class Contents implements RequestProcessor {
       }
     }
 
+    if (isolationScope == null && nodePath == null) {
+      contents = includeCurrentUserContent(contents, context.userContent());
+    }
     return Single.just(
         RequestProcessor.RequestProcessingResult.create(
             request.toBuilder().contents(contents).build(), ImmutableList.of()));
+  }
+
+  private ImmutableList<Content> includeCurrentUserContent(
+      ImmutableList<Content> contents, Optional<Content> userContent) {
+    if (userContent.isEmpty()
+        || userContent.get().parts().orElseGet(ImmutableList::of).stream()
+            .allMatch(this::isPartInvisible)) {
+      return contents;
+    }
+    Content current = userContent.get();
+    if (current.role().filter(role -> !role.isBlank()).isEmpty()) {
+      current = current.toBuilder().role("user").build();
+    }
+    return contents.contains(current)
+        ? contents
+        : ImmutableList.<Content>builder().addAll(contents).add(current).build();
   }
 
   /**

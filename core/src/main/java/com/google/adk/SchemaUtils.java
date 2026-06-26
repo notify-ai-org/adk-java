@@ -130,6 +130,7 @@ public final class SchemaUtils {
     // A schema without properties leaves the keys open, as for a free-form map.
     schema
         .properties()
+        .filter(properties -> !properties.isEmpty())
         .ifPresent(properties -> validateProperties(args, properties, schema, isInput));
     // Check if all required arguments are present.
     if (schema.required().isPresent()) {
