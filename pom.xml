@@ -25,6 +25,7 @@
   <description>Google Agent Development Kit (ADK) for Java</description>
 
   <modules>
+    <module>../ollama4j</module>
     <module>core</module>
     <module>contrib/database-session-service</module>
     <module>a2a</module>
@@ -259,7 +260,12 @@
       <dependency>
         <groupId>net.bytebuddy</groupId>
         <artifactId>byte-buddy</artifactId>
-        <version>1.18.2</version>
+        <version>${byte-buddy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy-agent</artifactId>
+        <version>${byte-buddy.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jspecify</groupId>

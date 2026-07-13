@@ -170,6 +170,7 @@ public final class Contents implements RequestProcessor {
   private ImmutableList<Content> includeCurrentUserContent(
       ImmutableList<Content> contents, Optional<Content> userContent) {
     if (userContent.isEmpty()
+        || isRequestConfirmationContent(userContent.get())
         || userContent.get().parts().orElseGet(ImmutableList::of).stream()
             .allMatch(this::isPartInvisible)) {
       return contents;
@@ -1367,9 +1368,13 @@ public final class Contents implements RequestProcessor {
 
   /** Checks if the event is a request confirmation event. */
   private static boolean isRequestConfirmationEvent(Event event) {
-    return event.content().flatMap(Content::parts).stream()
+    return event.content().map(Contents::isRequestConfirmationContent).orElse(false);
+  }
+
+  /** Checks if the content is a request confirmation function call or response. */
+  private static boolean isRequestConfirmationContent(Content content) {
+    return content.parts().stream()
         .flatMap(List::stream)
-        // return event.content().flatMap(Content::parts).orElse(ImmutableList.of()).stream()
         .anyMatch(
             part ->
                 part.functionCall()
