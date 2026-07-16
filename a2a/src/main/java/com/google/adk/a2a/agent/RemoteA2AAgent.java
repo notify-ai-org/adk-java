@@ -38,7 +38,7 @@ import com.google.adk.events.Event;
 import com.google.adk.models.DisallowedFileUriException;
 import com.google.adk.models.FileUriPolicy;
 import com.google.adk.sessions.Session;
-import com.google.adk.utils.AgentEnums.AgentOrigin;
+import com.google.adk.utils.AgentOrigin;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
