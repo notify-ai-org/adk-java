@@ -25,6 +25,8 @@ import com.google.common.collect.ImmutableSet;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.genai.Client;
 import com.google.genai.ResponseStream;
+import com.google.genai.errors.ApiException;
+import com.google.genai.errors.GenAiIOException;
 import com.google.genai.types.Candidate;
 import com.google.genai.types.ClientOptions;
 import com.google.genai.types.Content;
@@ -34,6 +36,7 @@ import com.google.genai.types.HttpOptions;
 import com.google.genai.types.LiveConnectConfig;
 import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Iterator;
 import java.util.List;
@@ -43,6 +46,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
 import okhttp3.OkHttpClient;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -296,6 +301,15 @@ public class Gemini extends BaseLlm {
       }
       return new Gemini(modelName, client, /* clientSendsTrackingHeaders= */ true);
     }
+  }
+
+  @Override
+  public boolean isExceptionRetryable(Throwable exception, Set<Integer> retryableStatusCodes) {
+    return exception instanceof ApiException apiException
+            && retryableStatusCodes.contains(apiException.code())
+        || exception instanceof GenAiIOException
+        || exception instanceof IOException
+        || exception instanceof TimeoutException;
   }
 
   @Override

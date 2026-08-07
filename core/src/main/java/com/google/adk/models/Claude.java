@@ -29,6 +29,9 @@ import com.anthropic.core.http.StreamResponse;
 import com.anthropic.helpers.MessageAccumulator;
 import com.anthropic.models.messages.Base64ImageSource;
 import com.anthropic.models.messages.CacheControlEphemeral;
+import com.anthropic.errors.AnthropicIoException;
+import com.anthropic.errors.AnthropicRetryableException;
+import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.ContentBlockParam;
 import com.anthropic.models.messages.DocumentBlockParam;
@@ -81,6 +84,7 @@ import com.google.genai.types.Schema;
 import com.google.genai.types.ThinkingConfig;
 import io.reactivex.rxjava3.core.Flowable;
 import java.time.Duration;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -95,6 +99,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1215,5 +1221,15 @@ public class Claude extends BaseLlm {
   @Override
   public LlmCapabilities capabilities() {
     return LlmCapabilities.builder().outputSchemaAndTools(false).build();
+  }
+
+  @Override
+  public boolean isExceptionRetryable(Throwable exception, Set<Integer> retryableStatusCodes) {
+    return exception instanceof AnthropicServiceException serviceException
+            && retryableStatusCodes.contains(serviceException.statusCode())
+        || exception instanceof AnthropicIoException
+        || exception instanceof AnthropicRetryableException
+        || exception instanceof IOException
+        || exception instanceof TimeoutException;
   }
 }
