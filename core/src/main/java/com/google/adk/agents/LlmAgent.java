@@ -49,7 +49,6 @@ import com.google.adk.agents.Callbacks.OnToolErrorCallbackBase;
 import com.google.adk.agents.Callbacks.OnToolErrorCallbackSync;
 import com.google.adk.agents.ConfigAgentUtils.ConfigurationException;
 import com.google.adk.apps.App;
-import com.google.adk.codeexecutors.BaseCodeExecutor;
 import com.google.adk.events.Event;
 import com.google.adk.events.EventActions;
 import com.google.adk.flows.llmflows.AutoFlow;
@@ -147,7 +146,6 @@ public class LlmAgent extends BaseAgent {
   private final Optional<Schema> outputSchema;
   private final Optional<Executor> executor;
   private final Optional<String> outputKey;
-  private final Optional<BaseCodeExecutor> codeExecutor;
   private final Optional<AgentMode> mode;
   private final NodeConfig nodeConfig;
 
@@ -203,7 +201,6 @@ public class LlmAgent extends BaseAgent {
                     .iterator())
             .build();
     this.toolsets = extractToolsets(this.toolsUnion);
-    this.codeExecutor = Optional.ofNullable(builder.codeExecutor);
     this.mode = Optional.ofNullable(builder.mode);
     this.nodeConfig = requireNonNullElse(builder.nodeConfig, NodeConfig.builder().build());
 
@@ -249,7 +246,6 @@ public class LlmAgent extends BaseAgent {
     private Schema outputSchema;
     private Executor executor;
     private String outputKey;
-    private BaseCodeExecutor codeExecutor;
     private AgentMode mode;
     private NodeConfig nodeConfig;
 
@@ -620,11 +616,6 @@ public class LlmAgent extends BaseAgent {
       return this;
     }
 
-    @CanIgnoreReturnValue
-    public Builder codeExecutor(BaseCodeExecutor codeExecutor) {
-      this.codeExecutor = codeExecutor;
-      return this;
-    }
 
     /**
      * Sets how this agent converses when it runs as a workflow node. As in ADK Kotlin, a mode
@@ -2388,9 +2379,6 @@ public class LlmAgent extends BaseAgent {
     return outputKey;
   }
 
-  public Optional<BaseCodeExecutor> codeExecutor() {
-    return codeExecutor;
-  }
 
   public Model resolvedModel() {
     if (resolvedModel == null) {
