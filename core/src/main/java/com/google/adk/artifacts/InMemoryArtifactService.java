@@ -193,7 +193,7 @@ public final class InMemoryArtifactService implements BaseArtifactService {
   /**
    * Resolves the session bucket key, routing user-namespaced filenames to {@link
    * #USER_NAMESPACE_SESSION_KEY} instead of the given session so they are visible across all of a
-   * user's sessions, mirroring {@link GcsArtifactService}.
+   * user's sessions, mirroring {@code GcsArtifactService}.
    */
   private String resolveSessionKey(String sessionId, String filename) {
     return fileHasUserNamespace(filename) ? USER_NAMESPACE_SESSION_KEY : sessionId;

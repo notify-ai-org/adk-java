@@ -329,8 +329,8 @@ public abstract class BaseLlmFlow implements BaseFlow {
                                 new AtomicReference<>(eventForCallbackUsage.id());
 
                             return Flowable.defer(() ->
-                                    llm.generateContent(
-                                        finalLlmRequest,
+                                    LlmRetryPolicy.execute(
+                                        context, llm, finalLlmRequest,
                                         context.runConfig().streamingMode() == StreamingMode.SSE))
                                 .compose(
                                     Tracing.traceGenerateContent(
@@ -573,13 +573,6 @@ public abstract class BaseLlmFlow implements BaseFlow {
                           context, resume.replayEvent(), llmRequestAfterPreprocess, spanContext)
                       .map(event -> event.toBuilder().id(context.newUuid()).build())
                       .concatMap(event -> followTransfer(event, context, spanContext));
-                }
-
-                try {
-                  context.incrementLlmCallsCount();
-                } catch (LlmCallsLimitExceededException e) {
-                  logger.error("LLM calls limit exceeded.", e);
-                  return Flowable.error(e);
                 }
 
                 final Event mutableEventTemplate =
