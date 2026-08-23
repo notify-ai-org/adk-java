@@ -2379,7 +2379,6 @@ public class LlmAgent extends BaseAgent {
     return outputKey;
   }
 
-
   public Model resolvedModel() {
     if (resolvedModel == null) {
       synchronized (this) {

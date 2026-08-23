@@ -35,8 +35,7 @@ public class SingleFlow extends BaseLlmFlow {
           new Contents(),
           new ContextCacheRequestProcessor());
 
-  protected static final ImmutableList<ResponseProcessor> RESPONSE_PROCESSORS =
-      ImmutableList.of();
+  protected static final ImmutableList<ResponseProcessor> RESPONSE_PROCESSORS = ImmutableList.of();
 
   public SingleFlow() {
     this(/* maxSteps= */ Optional.empty());
