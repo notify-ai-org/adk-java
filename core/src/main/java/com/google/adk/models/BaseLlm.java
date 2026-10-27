@@ -60,8 +60,9 @@ public abstract class BaseLlm {
    * @param exception one exception in the failure's causal chain
    * @param retryableStatusCodes HTTP status codes enabled by the run's retry configuration
    */
-  public abstract boolean isExceptionRetryable(
-      Throwable exception, Set<Integer> retryableStatusCodes);
+  public boolean isExceptionRetryable(Throwable exception, Set<Integer> retryableStatusCodes) {
+    return false;
+  }
 
   /** Creates a live connection to the LLM. */
   public abstract BaseLlmConnection connect(LlmRequest llmRequest);
